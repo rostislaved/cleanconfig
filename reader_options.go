@@ -1,4 +1,4 @@
-package config
+package cleanconfig
 
 import (
 	"github.com/go-viper/mapstructure/v2"

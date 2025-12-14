@@ -1,4 +1,4 @@
-package config
+package cleanconfig
 
 import (
 	"path/filepath"

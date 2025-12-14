@@ -1,0 +1,4 @@
+Int: { "env": "INT_VALUE" }
+String: { "env": "STRING_VALUE" }
+Bool: { "env": "BOOL_VALUE" }
+Duration: { "env": "DURATION_VALUE" }

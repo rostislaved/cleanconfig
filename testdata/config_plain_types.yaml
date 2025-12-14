@@ -1,0 +1,47 @@
+Int: 42
+Int8: -8
+Int16: 1600
+Int32: -32000
+Int64: 6400000
+
+Uint: 42
+Uint8: 255
+Uint16: 65535
+Uint32: 4294967295
+Uint64: 9223372036854775807
+
+Float32: 3.14
+Float64: 2.718281828
+
+String: "secret-from-env"
+Bool: true
+Byte: 97
+Rune: 1071
+
+Pointer: 123
+
+Slice:
+    - 1
+    - 2
+    - 3
+
+Array:
+    - "a"
+    - "b"
+    - "c"
+
+Map:
+    key1: 10
+    key2: 20
+
+Channel: null
+
+Interface: "any value"
+
+Function: null
+
+Time: "2025-08-25T12:34:56Z"
+
+Duration: 5s
+Struct:
+    Int: 42

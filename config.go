@@ -5,7 +5,6 @@ import (
 	"github.com/knadh/koanf/parsers/yaml"
 	"github.com/knadh/koanf/providers/file"
 	"github.com/knadh/koanf/v2"
-
 	koanf_parser_wrapper "github.com/rostislaved/cleanconfig/koanf-parser-wrapper"
 )
 

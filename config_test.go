@@ -73,9 +73,10 @@ func TestReadYaml_Bindings(t *testing.T) {
 			}
 
 			gotConfig, err := ReadYaml[testConfigBindings](path)
+
 			if tt.wantErr {
 				if err == nil {
-					t.Fatalf("ReadYaml() error = nil, want non-nil")
+					t.Fatal("ReadYaml() error = nil, want non-nil")
 				}
 
 				return
@@ -140,6 +141,7 @@ func TestReadYaml_MapstructureOpts(t *testing.T) {
 			}
 
 			gotConfig, err := ReadYaml[testConfigMapStructure](path)
+
 			if tt.wantErr {
 				if err == nil {
 					t.Fatalf("ReadYaml() error = nil, want non-nil; got cfg = %#v", gotConfig)
@@ -181,7 +183,7 @@ type testConfig struct {
 	Array     [3]string
 	Map       map[string]int
 	Channel   chan int
-	Interface interface{}
+	Interface any
 	Function  func(int) string
 	Time      time.Time
 	Duration  time.Duration
@@ -254,9 +256,10 @@ func TestReadYaml(t *testing.T) {
 			}
 
 			gotConfig, err := ReadYaml[testConfig](path)
+
 			if tt.wantErr {
 				if err == nil {
-					t.Fatalf("ReadYaml() error = nil, want non-nil")
+					t.Fatal("ReadYaml() error = nil, want non-nil")
 				}
 
 				return

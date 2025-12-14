@@ -11,13 +11,13 @@ import (
 
 // ResolveBindings выполняет подстановку значений в дереве конфига.
 // Узлы вида { "env": "NAME" } заменяются строковыми значениями из переменных окружения.
-func ResolveBindings(rawConfig interface{}) (map[string]interface{}, error) {
+func ResolveBindings(rawConfig any) (map[string]any, error) {
 	normalizedConfig, err := resolveBindings(rawConfig)
 	if err != nil {
 		return nil, err
 	}
 
-	pm, ok := normalizedConfig.(map[string]interface{})
+	pm, ok := normalizedConfig.(map[string]any)
 	if !ok {
 		return nil, errors.New("config root is not a map")
 	}
@@ -26,9 +26,9 @@ func ResolveBindings(rawConfig interface{}) (map[string]interface{}, error) {
 }
 
 // resolveBindings рекурсивно обходит мапу/слайс и разворачивает binding-узлы.
-func resolveBindings(rawConfig interface{}) (interface{}, error) {
+func resolveBindings(rawConfig any) (any, error) {
 	switch node := rawConfig.(type) {
-	case map[string]interface{}:
+	case map[string]any:
 		if binding.HasBindingKeys(node) {
 			binding, err := binding.New(node)
 			if err != nil {
@@ -44,7 +44,7 @@ func resolveBindings(rawConfig interface{}) (interface{}, error) {
 		}
 
 		return resolveBindingsMap(node)
-	case []interface{}:
+	case []any:
 		return resolveBindingsSlice(node)
 	default:
 		// скаляр или nil — возвращаем как есть
@@ -52,7 +52,7 @@ func resolveBindings(rawConfig interface{}) (interface{}, error) {
 	}
 }
 
-func resolveBindingsMap(m map[string]interface{}) (interface{}, error) {
+func resolveBindingsMap(m map[string]any) (any, error) {
 	var errs []error
 
 	for key, value := range m {
@@ -71,7 +71,7 @@ func resolveBindingsMap(m map[string]interface{}) (interface{}, error) {
 	return m, nil
 }
 
-func resolveBindingsSlice(slice []interface{}) (interface{}, error) {
+func resolveBindingsSlice(slice []any) (any, error) {
 	var errs []error
 
 	for i, item := range slice {

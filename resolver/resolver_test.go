@@ -1,6 +1,7 @@
 package resolver
 
 import (
+	"go/constant"
 	"reflect"
 	"testing"
 	"time"
@@ -8,23 +9,23 @@ import (
 
 var ptr = 123
 
-var plainTypesMap = map[string]interface{}{
-	"Int":     int(42),
-	"Int8":    int8(-8),
-	"Int16":   int16(1600),
-	"Int32":   int32(-32000),
-	"Int64":   int64(6400000),
-	"Uint":    uint(42),
-	"Uint8":   uint8(255),
-	"Uint16":  uint16(65535),
-	"Uint32":  uint32(4294967295),
-	"Uint64":  uint64(9223372036854775807),
-	"Float32": float32(3.14),
-	"Float64": float64(2.718281828),
-	"String":  "secret-from-env",
-	"Bool":    true,
-	"Byte":    byte(97),
-	"Rune":    rune(1071),
+var plainTypesMap = map[string]any{
+	constant.Int.String():    int(42),
+	"Int8":                   int8(-8),
+	"Int16":                  int16(1600),
+	"Int32":                  int32(-32000),
+	"Int64":                  int64(6400000),
+	"Uint":                   uint(42),
+	"Uint8":                  uint8(255),
+	"Uint16":                 uint16(65535),
+	"Uint32":                 uint32(4294967295),
+	"Uint64":                 uint64(9223372036854775807),
+	"Float32":                float32(3.14),
+	"Float64":                float64(2.718281828),
+	constant.String.String(): "secret-from-env",
+	constant.Bool.String():   true,
+	"Byte":                   byte(97),
+	"Rune":                   rune(1071),
 
 	"Pointer": &ptr,
 
@@ -42,8 +43,8 @@ var plainTypesMap = map[string]interface{}{
 	"Time":     time.Date(2025, time.August, 25, 12, 34, 56, 0, time.UTC),
 	"Duration": 5 * time.Second,
 
-	"Struct": map[string]interface{}{
-		"Int": 42,
+	"Struct": map[string]any{
+		constant.Int.String(): 42,
 	},
 }
 
@@ -51,9 +52,9 @@ var plainTypesMap = map[string]interface{}{
 func TestResolveBindings(t *testing.T) {
 	type testCase struct {
 		name      string
-		input     interface{}
+		input     any
 		setup     func(t *testing.T)
-		wantValue interface{}
+		wantValue any
 		wantErr   bool
 	}
 
@@ -66,11 +67,11 @@ func TestResolveBindings(t *testing.T) {
 		},
 		{
 			name: "valid config with bindings",
-			input: map[string]interface{}{
-				"Int":      map[string]interface{}{"env": "INT_VALUE"},
-				"String":   map[string]interface{}{"env": "STRING_VALUE"},
-				"Bool":     map[string]interface{}{"env": "BOOL_VALUE"},
-				"Duration": map[string]interface{}{"env": "DURATION_VALUE"},
+			input: map[string]any{
+				constant.Int.String():    map[string]any{"env": "INT_VALUE"},
+				constant.String.String(): map[string]any{"env": "STRING_VALUE"},
+				constant.Bool.String():   map[string]any{"env": "BOOL_VALUE"},
+				"Duration":               map[string]any{"env": "DURATION_VALUE"},
 			},
 			setup: func(t *testing.T) {
 				t.Helper()
@@ -80,37 +81,37 @@ func TestResolveBindings(t *testing.T) {
 				t.Setenv("BOOL_VALUE", "true")
 				t.Setenv("DURATION_VALUE", "5s")
 			},
-			wantValue: map[string]interface{}{
-				"Int":      "42",
-				"String":   "secret-from-env",
-				"Bool":     "true",
-				"Duration": "5s",
+			wantValue: map[string]any{
+				constant.Int.String():    "42",
+				constant.String.String(): "secret-from-env",
+				constant.Bool.String():   "true",
+				"Duration":               "5s",
 			},
 			wantErr: false,
 		},
 		{
 			name: "missing env should fail",
-			input: map[string]interface{}{
-				"Int":  map[string]interface{}{"env": "INT_VALUE"},
-				"Int8": map[string]interface{}{"env": "INT8_VALUE"},
+			input: map[string]any{
+				constant.Int.String(): map[string]any{"env": "INT_VALUE"},
+				"Int8":                map[string]any{"env": "INT8_VALUE"},
 			},
 			wantValue: nil,
 			wantErr:   true,
 		},
 		{
 			name: "config with bindings with unallowed keys should fail",
-			input: map[string]interface{}{
-				"Int1": map[string]interface{}{"env": "INT_VALUE", "key1": "value1"},
-				"Int2": map[string]interface{}{"env": "INT_VALUE", "key2": "value3"},
-				"Int3": map[string]interface{}{"env": "INT_VALUE", "key3": "value3"},
+			input: map[string]any{
+				"Int1": map[string]any{"env": "INT_VALUE", "key1": "value1"},
+				"Int2": map[string]any{"env": "INT_VALUE", "key2": "value3"},
+				"Int3": map[string]any{"env": "INT_VALUE", "key3": "value3"},
 			},
 			wantValue: nil,
 			wantErr:   true,
 		},
 		{
 			name: "binding with trim=false preserves spaces",
-			input: map[string]interface{}{
-				"String": map[string]interface{}{"env": "STRING_VALUE", "trim": false},
+			input: map[string]any{
+				constant.String.String(): map[string]any{"env": "STRING_VALUE", "trim": false},
 			},
 			setup: func(t *testing.T) {
 				t.Helper()
@@ -119,15 +120,15 @@ func TestResolveBindings(t *testing.T) {
 				t.Setenv("STRING_VALUE", "   spaced   ")
 			},
 			// ResolveBindings возвращает строки (до mapstructure), поэтому ожидаем строку с пробелами.
-			wantValue: map[string]interface{}{
-				"String": "   spaced   ",
+			wantValue: map[string]any{
+				constant.String.String(): "   spaced   ",
 			},
 			wantErr: false,
 		},
 		{
 			name: "binding with trim wrong type should fail",
-			input: map[string]interface{}{
-				"String": map[string]interface{}{"env": "STRING_VALUE", "trim": "no"},
+			input: map[string]any{
+				constant.String.String(): map[string]any{"env": "STRING_VALUE", "trim": "no"},
 			},
 			setup: func(t *testing.T) {
 				t.Helper()

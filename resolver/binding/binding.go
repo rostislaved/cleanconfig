@@ -19,7 +19,7 @@ const (
 	trim = "trim"
 )
 
-func HasBindingKeys(bindingMap map[string]interface{}) bool {
+func HasBindingKeys(bindingMap map[string]any) bool {
 	for _, source := range []string{env} {
 		_, ok := bindingMap[source]
 		if ok {
@@ -30,7 +30,7 @@ func HasBindingKeys(bindingMap map[string]interface{}) bool {
 	return false
 }
 
-func New(m map[string]interface{}) (binding, error) {
+func New(m map[string]any) (binding, error) {
 	b := binding{}
 	unallowedKeys := make([]string, 0)
 

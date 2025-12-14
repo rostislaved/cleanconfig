@@ -14,8 +14,8 @@ func TextUnmarshalerHookFunc() mapstructure.DecodeHookFuncType {
 	return func(
 		f reflect.Type,
 		t reflect.Type,
-		data interface{},
-	) (interface{}, error) {
+		data any,
+	) (any, error) {
 		if f.Kind() != reflect.String {
 			return data, nil
 		}
@@ -42,7 +42,8 @@ func TextUnmarshalerHookFunc() mapstructure.DecodeHookFuncType {
 
 			if !ptrVal.Elem().CanSet() {
 				// cannot set, skip, this should not happen
-				if err := unmarshaller.UnmarshalText(text); err != nil {
+				err := unmarshaller.UnmarshalText(text)
+				if err != nil {
 					return nil, err
 				}
 
@@ -71,7 +72,8 @@ func TextUnmarshalerHookFunc() mapstructure.DecodeHookFuncType {
 
 		// text is either the source string's value or the source string type's marshaled value
 		// which may differ from its internal string value.
-		if err := unmarshaller.UnmarshalText(text); err != nil {
+		err := unmarshaller.UnmarshalText(text)
+		if err != nil {
 			return nil, err
 		}
 

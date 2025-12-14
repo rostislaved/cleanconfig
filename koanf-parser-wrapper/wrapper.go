@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/knadh/koanf/v2"
-
 	"github.com/rostislaved/cleanconfig/resolver"
 )
 
@@ -26,7 +25,7 @@ type wrappedParser struct {
 	parser koanf.Parser
 }
 
-func (w wrappedParser) Unmarshal(bytes []byte) (map[string]interface{}, error) {
+func (w wrappedParser) Unmarshal(bytes []byte) (map[string]any, error) {
 	mp, err := w.parser.Unmarshal(bytes)
 	if err != nil {
 		return nil, err
@@ -40,6 +39,6 @@ func (w wrappedParser) Unmarshal(bytes []byte) (map[string]interface{}, error) {
 	return mp, nil
 }
 
-func (w wrappedParser) Marshal(m map[string]interface{}) ([]byte, error) {
+func (w wrappedParser) Marshal(m map[string]any) ([]byte, error) {
 	return w.parser.Marshal(m)
 }
